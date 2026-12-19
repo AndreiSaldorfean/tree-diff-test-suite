@@ -1,0 +1,16 @@
+#include <stdint.h>
+#include <string.h>
+#include "proto.h"
+
+int link_recv(struct link *l, uint8_t *buf, size_t cap)
+{
+    size_t got = 0;
+    uint32_t start = clock_ms();
+    while (got < cap && clock_ms() - start < l->timeout_ms) {
+        int c = uart_getc(l->port);
+        if (c >= 0) {
+            buf[got++] = (uint8_t)c;
+        }
+    }
+    return (int)got;
+}
